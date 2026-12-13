@@ -1,0 +1,2655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KenKen Digital — Laboratório de Matemática UEPB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #eceffd;
+      --bg-card: #fffdf7;
+      --bg-subtle: #e2e6fa;
+      --navy: #1b1a4b;
+      --ink-main: #1b1a4b;
+      --ink-muted: #52567a;
+      --accent: #5a4fcf;
+      --accent-hover: #473db0;
+      --accent-soft: #e7e4fb;
+      --success: #1e8449;
+      --success-soft: #e8f6ef;
+      --danger: #c0392b;
+      --danger-soft: #fdecea;
+      --warn: #b9770e;
+      --cage-border: #1b1a4b;
+      --grid-thin: rgba(27, 26, 75, 0.22);
+      --radius-lg: 26px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background-color: #1d4ed8;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      padding: 16px 14px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: max-width 0.2s ease;
+    }
+
+    /* Cabeçalho Institucional */
+    .brand-banner {
+      text-align: center;
+      background: var(--bg-card);
+      border: 4px solid var(--navy);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 0 rgba(10, 15, 60, 0.35);
+      padding: 12px 16px 14px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: clamp(2.4rem, 7vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+    }
+
+    .brand-title span:nth-child(1) { color: #e5484d; }
+    .brand-title span:nth-child(2) { color: #e07b00; }
+    .brand-title span:nth-child(3) { color: #1f9d63; }
+    .brand-title span:nth-child(4) { color: #2f6fed; }
+    .brand-title span:nth-child(5) { color: #7c4ddb; }
+    .brand-title span:nth-child(6) { color: #d6409f; }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Cartões Principais */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 4px solid var(--navy);
+      box-shadow: 0 8px 0 rgba(10, 15, 60, 0.35);
+      padding: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Tela Inicial */
+    .welcome-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 2px solid var(--navy);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      color: var(--ink-main);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 3px solid var(--navy);
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--ink-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(90, 79, 207, 0.22);
+    }
+
+    .input-error {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    /* Seleção de Tamanhos */
+    .sizes-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .size-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .size-group[hidden] {
+      display: none;
+    }
+
+    .size-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 6px;
+      background: #fff;
+      color: var(--ink-main);
+      border: 3px solid var(--navy);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 var(--navy);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .size-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--navy);
+    }
+
+    .size-card.selected {
+      border-color: var(--navy);
+      background: #dfe6ff;
+      box-shadow: 0 4px 0 #4f46e5;
+    }
+
+    .size-icon svg {
+      width: 60px;
+      height: 60px;
+      display: block;
+    }
+
+    .size-dim {
+      font: 600 1.15rem "Fredoka", "Segoe UI", sans-serif;
+    }
+
+    .size-level {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .more-sizes-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background: transparent;
+      border: 3px dashed var(--navy);
+      border-radius: var(--radius-md);
+      color: var(--navy);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .more-sizes-btn:hover {
+      background: #dfe6ff;
+    }
+
+    /* Como Jogar */
+    .howto-box {
+      background: #fff4c9;
+      border: 3px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin: 4px 0 18px;
+    }
+
+    .howto-box h2 {
+      margin: 0 0 8px;
+      font: 600 1.08rem "Fredoka", "Segoe UI", sans-serif;
+    }
+
+    .howto-box ol {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.92rem;
+      line-height: 1.52;
+    }
+
+    .howto-box li {
+      margin-bottom: 5px;
+    }
+
+    .howto-box li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--navy);
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: #f59e0b;
+      color: var(--navy);
+      font-size: 1.08rem;
+      box-shadow: 0 5px 0 var(--navy);
+    }
+
+    .btn-primary:hover {
+      background: #fbb02e;
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 2px 0 var(--navy);
+    }
+
+    .btn-secondary,
+    .btn-outline-danger {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 4px 0 var(--navy);
+    }
+
+    .btn-secondary:hover,
+    .btn-outline-danger:hover {
+      background: #eef1ff;
+    }
+
+    .btn-secondary:active,
+    .btn-outline-danger:active {
+      box-shadow: 0 2px 0 var(--navy);
+    }
+
+    .setup-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .setup-actions .btn-primary {
+      flex: 1;
+      width: auto;
+    }
+
+    /* =========================================================
+       TELA DO JOGO — BARRA SUPERIOR RESPONSIVA
+       ========================================================= */
+    .game-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .topbar-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-meta {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .status-cluster {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* No celular (< 860px), o cronômetro fica no topo direito ao lado do nome em TODOS os tabuleiros */
+    @media (max-width: 859px) {
+      .game-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .topbar-header-row {
+        width: 100%;
+      }
+
+      .status-cluster {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    .lives-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 3px solid var(--navy);
+    }
+
+    .heart-icon {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    body.five-lives .heart-icon {
+      width: 19px;
+      height: 19px;
+    }
+
+    .heart-icon path {
+      fill: #e63946;
+      stroke: var(--navy);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      transition: fill 0.25s ease;
+    }
+
+    .heart-icon.lost {
+      transform: scale(0.9);
+    }
+
+    .heart-icon.lost path {
+      fill: transparent;
+    }
+
+    @keyframes heartShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .heart-shake {
+      animation: heartShake 0.3s ease;
+    }
+
+    .timer-box {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 1rem;
+      background: var(--accent-soft);
+      border: 3px solid var(--navy);
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .pause-btn {
+      background: #fff;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      color: var(--navy);
+      font: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--navy);
+      white-space: nowrap;
+    }
+
+    .pause-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--navy);
+    }
+
+    .hint-icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--navy);
+    }
+
+    .hint-label {
+      display: none;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .hint-icon-btn.lit {
+      background: #fff4c9;
+      box-shadow: 0 3px 0 var(--navy), 0 0 12px 2px rgba(255, 200, 40, 0.75);
+    }
+
+    .hint-icon-btn.off {
+      background: #eef0fb;
+      box-shadow: none;
+    }
+
+    .hint-icon-btn.off .hint-bulb {
+      filter: grayscale(1);
+      opacity: 0.35;
+    }
+
+    .hint-icon-btn:active {
+      transform: translateY(2px);
+    }
+
+    .hint-count {
+      position: absolute;
+      top: -9px;
+      right: -7px;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font: 800 0.75rem/20px system-ui, sans-serif;
+      text-align: center;
+    }
+
+    .hint-count:empty {
+      display: none;
+    }
+
+    .hint-icon-btn.flash {
+      animation: bulbFlash 0.9s ease;
+    }
+
+    @keyframes bulbFlash {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.35); box-shadow: 0 0 22px 8px rgba(255, 200, 40, 0.95); }
+      100% { transform: scale(1); }
+    }
+
+    /* Corpo principal do jogo (1 coluna no celular, 2 colunas no PC) */
+    .game-main-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .game-controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Tabuleiro KenKen */
+    .board-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 2px 0 4px;
+    }
+
+    .kenken-board {
+      display: grid;
+      width: min(100%, 440px);
+      aspect-ratio: 1 / 1;
+      border: 5px solid var(--navy);
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 7px 0 rgba(27, 26, 75, 0.35);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    @media (max-width: 859px) {
+      #game-screen {
+        padding: 14px 12px;
+      }
+
+      body[data-n="5"] .kenken-board,
+      body[data-n="6"] .kenken-board,
+      body[data-n="7"] .kenken-board,
+      body[data-n="8"] .kenken-board {
+        width: 100%;
+        max-width: none;
+      }
+    }
+
+    .kk-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--grid-thin);
+      border-bottom: 1px solid var(--grid-thin);
+      cursor: pointer;
+      background: var(--cage-color, #fff);
+      transition: background-color 0.1s ease;
+    }
+
+    .kk-cell.peer {
+      background: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)), var(--cage-color, #fff);
+    }
+
+    .kk-cell.selected {
+      background: linear-gradient(rgba(90, 79, 207, 0.22), rgba(90, 79, 207, 0.22)), var(--cage-color, #fff);
+      box-shadow: inset 0 0 0 3px var(--accent);
+    }
+
+    .kk-cell.error-cell {
+      background: var(--danger-soft) !important;
+    }
+
+    .kk-cell.locked-correct {
+      background: var(--cage-color, #fff);
+    }
+
+    .kk-cell.revealed-cell .cell-value {
+      color: #ffffff;
+      -webkit-text-stroke: 1.5px var(--navy);
+      paint-order: stroke fill;
+      text-shadow: 0 2px 0 rgba(27, 26, 75, 0.55);
+    }
+
+    /* Bordas grossas das gaiolas */
+    .kk-cell.cage-top {
+      border-top: 3px solid var(--cage-border);
+    }
+    .kk-cell.cage-bottom {
+      border-bottom: 3px solid var(--cage-border);
+    }
+    .kk-cell.cage-left {
+      border-left: 3px solid var(--cage-border);
+    }
+    .kk-cell.cage-right {
+      border-right: 3px solid var(--cage-border);
+    }
+
+    .cage-clue {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: #fff;
+      border: 1.5px solid rgba(27, 26, 75, 0.32);
+      border-radius: 5px;
+      padding: 2px 4px;
+      font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1;
+      pointer-events: none;
+      letter-spacing: -0.02em;
+      z-index: 2;
+    }
+
+    .cell-value {
+      font-size: clamp(1.8rem, 7.4vw, 2.85rem);
+      font-weight: 800;
+      color: var(--ink-main);
+      margin-top: 7px;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .kk-cell.error-cell .cell-value {
+      color: var(--danger);
+    }
+
+    .kk-cell.locked-correct .cell-value {
+      color: var(--ink-main);
+    }
+
+    .kk-cell.recent-correct .cell-value {
+      color: #14663a;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 84%;
+      height: 68%;
+      margin-top: 12px;
+      pointer-events: none;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .note-digit {
+      font-size: clamp(0.55rem, 1.9vw, 0.72rem);
+      font-weight: 800;
+      color: #3f33a8;
+      line-height: 1;
+    }
+
+    body[data-n="5"] .cell-value { font-size: clamp(1.58rem, 6.4vw, 2.45rem); }
+    body[data-n="6"] .cell-value { font-size: clamp(1.42rem, 5.8vw, 2.22rem); }
+    body[data-n="7"] .cell-value { font-size: clamp(1.26rem, 5.1vw, 1.98rem); }
+    body[data-n="8"] .cell-value { font-size: clamp(1.14rem, 4.5vw, 1.78rem); }
+    body[data-n="6"] .cage-clue { font-size: clamp(0.58rem, 2vw, 0.78rem); padding: 1px 3px; }
+    body[data-n="7"] .cage-clue,
+    body[data-n="8"] .cage-clue { font-size: clamp(0.5rem, 1.7vw, 0.68rem); padding: 1px 2px; top: 2px; left: 2px; }
+    body[data-n="6"] .note-digit,
+    body[data-n="7"] .note-digit,
+    body[data-n="8"] .note-digit { font-size: clamp(0.42rem, 1.3vw, 0.56rem); }
+
+    /* Feedback imediato */
+    .feedback-bar {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .feedback-neutral {
+      background: #eef1ff;
+      color: var(--ink-muted);
+      border-color: #cfd5f7;
+    }
+
+    .feedback-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #f5b7b1;
+    }
+
+    .feedback-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #a9dfbf;
+    }
+
+    /* Controles e Teclado Numérico */
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--navy);
+      background: #fff;
+      box-shadow: 0 4px 0 var(--navy);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .mode-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--navy);
+    }
+
+    /* Cores distintas para os pares de botões (esquerda vs direita) */
+    #mode-answer-btn {
+      background: #dbeafe;
+      color: var(--navy);
+    }
+    #mode-answer-btn:hover {
+      background: #bfdbfe;
+    }
+    #mode-answer-btn.active {
+      background: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--navy);
+    }
+
+    #mode-notes-btn {
+      background: #ede9fe;
+      color: var(--navy);
+    }
+    #mode-notes-btn:hover {
+      background: #ddd6fe;
+    }
+    #mode-notes-btn.active {
+      background: #7c3aed;
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--navy);
+    }
+
+    #rules-btn,
+    #rules-game-btn {
+      background: #dcfce7;
+      color: var(--navy);
+    }
+    #rules-btn:hover,
+    #rules-game-btn:hover {
+      background: #bbf7d0;
+    }
+
+    #bottom-new-game-btn {
+      background: #ffe4e6;
+      color: var(--navy);
+    }
+    #bottom-new-game-btn:hover {
+      background: #fecdd3;
+    }
+
+    .numpad {
+      display: grid;
+      gap: 8px;
+    }
+
+    .num-btn {
+      padding: 13px 0;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--navy);
+      background: #fff;
+      box-shadow: 0 4px 0 var(--navy);
+      color: var(--navy);
+      cursor: pointer;
+      transition: background-color 0.1s ease, transform 0.06s ease;
+    }
+
+    .num-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .num-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--navy);
+    }
+
+    .num-btn.erase-btn {
+      background: #fff0ee;
+      color: var(--danger);
+      font-size: 0.96rem;
+    }
+
+    .bottom-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .bottom-actions .btn {
+      flex: 1;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 20, 80, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+
+    .pause-backdrop {
+      background: #1d3fae;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 420px;
+      border: 4px solid var(--navy);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 10px 0 rgba(10, 15, 60, 0.4);
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .rules-card {
+      position: relative;
+      text-align: left;
+      max-height: 88vh;
+      overflow-y: auto;
+      max-width: 500px;
+    }
+
+    .rules-card .modal-title {
+      text-align: center;
+      padding: 0 28px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--navy);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--ink-main);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #dfe6ff;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--ink-main);
+    }
+
+    .rules-list li {
+      margin-bottom: 7px;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--navy);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .modal-badge.win {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .modal-badge.lose {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-family: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .stats-summary {
+      background: var(--bg-page);
+      border: 2px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .modal-hearts {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .hint-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hint-actions .btn {
+      flex: 1;
+    }
+
+    .endgame-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .endgame-actions .btn {
+      width: 100%;
+    }
+
+    #game-screen.review-mode #timer-display,
+    #game-screen.review-mode #hint-btn,
+    #game-screen.review-mode #pause-btn,
+    #game-screen.review-mode .mode-row,
+    #game-screen.review-mode #numpad,
+    #game-screen.review-mode #rules-game-btn {
+      display: none !important;
+    }
+
+    #game-screen.review-mode #bottom-new-game-btn {
+      width: 100%;
+      background: #f59e0b;
+      color: var(--navy);
+      font-size: 1.08rem;
+      box-shadow: 0 5px 0 var(--navy);
+    }
+
+    #game-screen.review-mode #bottom-new-game-btn:hover {
+      background: #fbb02e;
+    }
+
+    /* Rodapé */
+    .app-footer {
+      text-align: center;
+      padding: 10px 12px 22px;
+      font-size: 0.85rem;
+      color: #dbe4ff;
+      line-height: 1.5;
+    }
+
+    .app-footer strong {
+      color: #fff;
+    }
+
+    .app-footer a {
+      color: #ffd24d;
+      font-weight: 700;
+    }
+
+    .app-footer p {
+      margin: 2px 0;
+    }
+
+    .app-footer .footer-note {
+      margin: 8px auto 0;
+      max-width: 560px;
+      font-size: 0.8rem;
+    }
+
+    /* =========================================================
+       LAYOUT PARA COMPUTADOR (TELAS LARGAS >= 860px)
+       ========================================================= */
+    @media (min-width: 860px) {
+      /* Mostra "Dica" acompanhando a lâmpada em todos os tamanhos no computador */
+      .hint-icon-btn {
+        padding: 6px 12px;
+      }
+
+      .hint-label {
+        display: inline;
+      }
+
+      /* Em tabuleiros 6x6 a 8x8 no computador, mantém tudo lado a lado na mesma linha */
+      body.five-lives .game-topbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      body.five-lives .topbar-header-row {
+        width: auto;
+      }
+
+      body.five-lives .status-cluster {
+        width: auto;
+        justify-content: flex-end;
+      }
+
+      .app-shell {
+        max-width: 1020px;
+        padding: 22px 24px 32px;
+      }
+
+      /* Tela Inicial mais larga e todos os 6 tabuleiros visíveis sem botão */
+      #setup-screen {
+        padding: 26px 30px;
+      }
+
+      .sizes-wrapper {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 12px;
+      }
+
+      .size-group,
+      .size-group[hidden] {
+        display: contents;
+      }
+
+      .more-sizes-btn {
+        display: none;
+      }
+
+      .size-card {
+        padding: 12px 8px;
+      }
+
+      .size-icon svg {
+        width: 58px;
+        height: 58px;
+      }
+
+      .setup-actions {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      /* Tela do Jogo: Tabuleiro à esquerda e controles à direita */
+      #game-screen {
+        padding: 22px 26px;
+      }
+
+      .game-main-layout {
+        display: grid;
+        grid-template-columns: minmax(380px, 1.15fr) minmax(300px, 0.85fr);
+        gap: 24px;
+        align-items: center;
+      }
+
+      .board-wrapper {
+        margin: 0;
+      }
+
+      .kenken-board {
+        width: 100%;
+        max-width: 490px;
+      }
+
+      .game-controls-col {
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .num-btn {
+        padding: 15px 0;
+        font-size: 1.25rem;
+      }
+    }
+    /* Nível no canto, sem nome */
+    .game-meta { font-size: 1.25rem !important; font-weight: 800; color: var(--navy); }
+    #game-screen.review-mode #lives-container { display: none !important; }
+    .kk-cell.match-frame { box-shadow: inset 0 0 0 3px var(--accent, #5a4fcf); }
+
+    /* Botões de modo com cores próprias */
+    #mode-answer-btn { background: #dbe7ff; color: var(--navy); }
+    #mode-answer-btn:hover { background: #c4d6ff; }
+    #mode-answer-btn.active { background: #2f6fed; color: #fff; box-shadow: 0 2px 0 var(--navy); transform: translateY(2px); }
+    #mode-notes-btn { background: #d3f5ef; color: var(--navy); }
+    #mode-notes-btn:hover { background: #b9eee5; }
+    #mode-notes-btn.active { background: #0f9d8a; color: #fff; box-shadow: 0 2px 0 var(--navy); transform: translateY(2px); }
+
+    /* Computador: tela mais larga e controles empilhados na coluna da direita */
+    @media (min-width: 860px) {
+      /* Ajuste moderado do tamanho geral no computador */
+      .app-shell { max-width: 1120px; }
+      .game-main-layout {
+        grid-template-columns: minmax(360px, 1.15fr) minmax(280px, 0.85fr);
+        gap: 28px;
+        align-items: center;
+      }
+      .kenken-board { max-width: 580px; }
+      .game-controls-col { justify-content: center; gap: 14px; }
+      .mode-row { grid-template-columns: 1fr; }
+      #mode-notes-btn { order: -1; }
+      .mode-btn { padding: 12px 10px; font-size: 1rem; }
+      .numpad {
+        display: flex !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px 10px;
+        max-width: 302px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .num-btn {
+        flex: 0 0 68px;
+        width: 68px;
+        padding: 12px 0;
+      }
+      .num-btn.erase-btn {
+        flex: 0 0 180px;
+        width: 180px;
+        margin-top: 5px;
+      }
+      .bottom-actions { flex-direction: column; }
+      .bottom-actions .btn { width: 100%; padding: 12px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+    <header class="brand-banner">
+      <h1 class="brand-title" aria-label="KenKen"><span>K</span><span>E</span><span>N</span><span>K</span><span>E</span><span>N</span></h1>
+      <p class="brand-subtitle">Laboratório de Ensino de Matemática — UEPB Campus VI</p>
+    </header>
+
+    <!-- TELA 1: CONFIGURAÇÃO INICIAL -->
+    <section id="setup-screen" class="card">
+      <div class="form-group">
+        <span class="form-label" id="size-label">Tamanho do tabuleiro</span>
+        <div class="sizes-wrapper" role="radiogroup" aria-labelledby="size-label">
+          <div class="size-group">
+            <button type="button" class="size-card" role="radio" aria-checked="false" data-size="3"><span class="size-icon"></span><span class="size-dim">3×3</span><span class="size-level">Fácil</span></button>
+            <button type="button" class="size-card selected" role="radio" aria-checked="true" data-size="4"><span class="size-icon"></span><span class="size-dim">4×4</span><span class="size-level">Médio</span></button>
+            <button type="button" class="size-card" role="radio" aria-checked="false" data-size="5"><span class="size-icon"></span><span class="size-dim">5×5</span><span class="size-level">Difícil</span></button>
+          </div>
+          <div class="size-group size-more" id="size-more" hidden>
+            <button type="button" class="size-card" role="radio" aria-checked="false" data-size="6"><span class="size-icon"></span><span class="size-dim">6×6</span><span class="size-level">Muito difícil</span></button>
+            <button type="button" class="size-card" role="radio" aria-checked="false" data-size="7"><span class="size-icon"></span><span class="size-dim">7×7</span><span class="size-level">Desafio</span></button>
+            <button type="button" class="size-card" role="radio" aria-checked="false" data-size="8"><span class="size-icon"></span><span class="size-dim">8×8</span><span class="size-level">Mestre</span></button>
+          </div>
+        </div>
+        <button type="button" id="more-sizes-btn" class="more-sizes-btn" aria-expanded="false">Ver mais tamanhos ▾</button>
+      </div>
+
+      <div class="howto-box">
+        <h2>Como jogar</h2>
+        <ol>
+          <li>Toque em uma célula do tabuleiro.</li>
+          <li>Toque em um número para colocá-lo nela.</li>
+          <li>Cada gaiola (grupo de células com borda grossa) tem um número e um sinal, como 6×. Os números da gaiola precisam dar esse resultado com aquela conta. Se aparecer só o número sem sinal, basta colocá-lo na célula.</li>
+          <li>Em dúvida? Use o Modo Rascunho para anotar sem perder vida.</li>
+        </ol>
+      </div>
+
+      <div class="setup-actions">
+        <button id="rules-btn" type="button" class="btn btn-secondary">Regras</button>
+        <button id="start-game-btn" type="button" class="btn btn-primary">Iniciar</button>
+      </div>
+    </section>
+
+    <!-- TELA 2: TABULEIRO E JOGO -->
+    <section id="game-screen" class="card hidden">
+      <div class="game-topbar">
+        <div class="topbar-header-row" id="topbar-header-row">
+          <div class="player-info">
+            <span class="game-meta" id="display-game-meta">4×4 • Médio</span>
+          </div>
+        </div>
+
+        <div class="status-cluster" id="status-cluster">
+          <div class="lives-box" id="lives-container" title="Vidas restantes" aria-label="Vidas restantes"></div>
+          <div class="timer-box" id="timer-display">00:00</div>
+          <button type="button" id="hint-btn" class="hint-icon-btn lit" aria-label="Usar dica (custa 1 vida)" title="Dica (custa 1 vida)"><span class="hint-bulb" aria-hidden="true">💡</span><span class="hint-label">Dica</span><span class="hint-count" id="hint-count"></span></button>
+          <button type="button" id="pause-btn" class="pause-btn">⏸ Pausar</button>
+        </div>
+      </div>
+
+      <div class="game-main-layout">
+        <div class="board-wrapper">
+          <div id="kenken-board" class="kenken-board" role="grid" aria-label="Tabuleiro KenKen"></div>
+        </div>
+
+        <div class="game-controls-col">
+          <div id="feedback-bar" class="feedback-bar feedback-neutral">
+            Selecione uma célula e escolha um número.
+          </div>
+
+          <div class="mode-row">
+            <button type="button" id="mode-answer-btn" class="mode-btn active">Modo Resposta</button>
+            <button type="button" id="mode-notes-btn" class="mode-btn">Modo Rascunho</button>
+          </div>
+
+          <div id="numpad" class="numpad"></div>
+
+          <div class="bottom-actions">
+            <button type="button" id="rules-game-btn" class="btn btn-secondary">Regras</button>
+            <button type="button" id="bottom-new-game-btn" class="btn btn-outline-danger">Novo jogo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POP-UP DE REGRAS -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card rules-card">
+      <button type="button" id="rules-close-btn" class="modal-close" aria-label="Fechar regras">✕</button>
+      <h2 id="rules-title" class="modal-title">Regras do KenKen</h2>
+      <ul class="rules-list">
+        <li><strong>Números:</strong> use de 1 até o tamanho do tabuleiro. No 3×3, de 1 a 3; no 4×4, de 1 a 4; e assim por diante.</li>
+        <li><strong>Sem repetir:</strong> não repita um número na mesma linha (→) nem na mesma coluna (↓).</li>
+        <li><strong>Gaiolas:</strong> cada gaiola tem uma conta. Exemplo: 6× quer dizer que os números da gaiola, multiplicados, dão 6.</li>
+        <li><strong>Subtração e divisão:</strong> faça sempre a conta com o número maior primeiro.</li>
+        <li><strong>Gaiola com uma célula só:</strong> aparece apenas o número (sem sinal de conta); coloque exatamente esse número nela.</li>
+        <li><strong>Contas de cada nível:</strong> no 3×3, soma e multiplicação simples; no 4×4, soma, subtração e multiplicação simples; do 5×5 em diante, as quatro operações, incluindo multiplicações simples.</li>
+        <li><strong>Vidas ❤️:</strong> você tem 3 vidas do 3×3 ao 5×5 e 5 vidas do 6×6 ao 8×8. Se colocar um número errado, perde 1 vida. Se colocar o mesmo número errado na mesma célula de novo, não perde outra. Se as vidas acabarem, o jogo termina.</li>
+        <li><strong>💡 Dica:</strong> toque na lâmpada. Cada dica custa 1 vida e coloca o número certo em uma célula vazia. Do 3×3 ao 5×5 você tem 1 dica; do 6×6 ao 8×8, 2 dicas. Com apenas 1 vida, não dá para usar.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- POP-UP DE CONFIRMAÇÃO DA DICA -->
+  <div id="hint-modal" class="modal-backdrop pause-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hint-title">
+    <div class="modal-card">
+      <span class="modal-badge win">💡 Dica</span>
+      <h2 id="hint-title" class="modal-title">Usar uma dica?</h2>
+      <p id="hint-desc" class="modal-desc">Ela vai custar 1 vida.</p>
+      <div class="hint-actions">
+        <button type="button" id="hint-no-btn" class="btn btn-secondary">Não</button>
+        <button type="button" id="hint-yes-btn" class="btn btn-primary">Sim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP DE PAUSA -->
+  <div id="pause-modal" class="modal-backdrop pause-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-card">
+      <span class="modal-badge win">Jogo pausado</span>
+      <h2 id="pause-title" class="modal-title">Respire e continue!</h2>
+      <div class="stats-summary">
+        <div class="stat-item"><span class="stat-label">Tempo</span><span class="stat-value" id="pause-time">00:00</span></div>
+        <div class="stat-item"><span class="stat-label">Vidas restantes</span><div class="modal-hearts" id="pause-hearts"></div></div>
+      </div>
+      <button type="button" id="resume-btn" class="btn btn-primary">Voltar ao jogo</button>
+    </div>
+  </div>
+
+  <!-- POP-UP DE CONFIRMAÇÃO DE NOVO JOGO (SEM BOTÃO FECHAR) -->
+  <div id="new-game-modal" class="modal-backdrop pause-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="new-game-title">
+    <div class="modal-card">
+      <span class="modal-badge lose">Atenção</span>
+      <h2 id="new-game-title" class="modal-title">Iniciar um novo jogo?</h2>
+      <p class="modal-desc">Tem certeza que você quer iniciar um novo jogo? Você vai perder o seu progresso.</p>
+      <div class="hint-actions">
+        <button type="button" id="new-game-no-btn" class="btn btn-secondary">Não</button>
+        <button type="button" id="new-game-yes-btn" class="btn btn-primary">Sim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP DE VITÓRIA / FIM DE JOGO -->
+  <div id="endgame-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span id="modal-badge" class="modal-badge win">Desafio Concluído</span>
+      <h2 id="modal-title" class="modal-title">Parabéns! Você conseguiu!</h2>
+      <p id="modal-desc" class="modal-desc">Você resolveu todo o tabuleiro seguindo as regras do KenKen.</p>
+
+      <div class="stats-summary">
+        <div class="stat-item">
+          <span class="stat-label">Tempo final</span>
+          <span class="stat-value" id="modal-time">00:00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Vidas restantes</span>
+          <div class="modal-hearts" id="modal-hearts"></div>
+        </div>
+      </div>
+
+      <div class="endgame-actions">
+        <button type="button" id="modal-show-answer-btn" class="btn btn-secondary hidden">
+          Ver resposta
+        </button>
+        <button type="button" id="modal-new-game-btn" class="btn btn-primary">
+          Iniciar novo jogo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>Desenvolvido por <strong>Marcelo Vinicius Ferreira Pires</strong></p>
+    <p>Instagram: <a href="https://www.instagram.com/viniciuspiires/" target="_blank" rel="noopener noreferrer">@viniciuspiires</a> • Licenciando em Matemática - UEPB Campus VI</p>
+    <p class="footer-note">Projeto desenvolvido para o Laboratório de Ensino de Matemática da Universidade Estadual da Paraíba (UEPB), Campus VI, Monteiro, Paraíba.</p>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         1. UTILITÁRIOS DE ALEATORIEDADE INDEPENDENTE POR ACESSO
+         ========================================================= */
+      function randomInt(maxExclusive) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] % maxExclusive;
+        }
+        return Math.floor(Math.random() * maxExclusive);
+      }
+
+      function shuffle(array) {
+        const copy = array.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = randomInt(i + 1);
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /* =========================================================
+         2. GERADOR E VALIDADOR MATEMÁTICO DE SOLUÇÃO ÚNICA
+         ========================================================= */
+      const generatedSignatures = new Set();
+
+      function generateLatinSquare(n) {
+        const grid = Array.from({ length: n }, () => Array(n).fill(0));
+        const rowUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
+        const colUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
+
+        function fill(pos) {
+          if (pos === n * n) return true;
+          const r = Math.floor(pos / n);
+          const c = pos % n;
+          const nums = shuffle(Array.from({ length: n }, (_, i) => i + 1));
+          for (const val of nums) {
+            if (!rowUsed[r][val] && !colUsed[c][val]) {
+              grid[r][c] = val;
+              rowUsed[r][val] = true;
+              colUsed[c][val] = true;
+              if (fill(pos + 1)) return true;
+              grid[r][c] = 0;
+              rowUsed[r][val] = false;
+              colUsed[c][val] = false;
+            }
+          }
+          return false;
+        }
+
+        fill(0);
+        return grid;
+      }
+
+      function getNeighbors(r, c, n) {
+        const res = [];
+        if (r > 0) res.push([r - 1, c]);
+        if (r < n - 1) res.push([r + 1, c]);
+        if (c > 0) res.push([r, c - 1]);
+        if (c < n - 1) res.push([r, c + 1]);
+        return res;
+      }
+
+      function partitionIntoCages(n, maxSingleCages) {
+        const assigned = Array.from({ length: n }, () => Array(n).fill(-1));
+        const cages = [];
+        let singleCount = 0;
+
+        const coords = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            coords.push([r, c]);
+          }
+        }
+        const order = shuffle(coords);
+
+        for (const [startR, startC] of order) {
+          if (assigned[startR][startC] !== -1) continue;
+
+          const cageId = cages.length;
+          const cells = [[startR, startC]];
+          assigned[startR][startC] = cageId;
+
+          const roll = randomInt(100);
+          let targetSize = 2;
+          if (roll < 11 && singleCount < maxSingleCages) {
+            targetSize = 1;
+          } else if (roll < 68) {
+            targetSize = 2;
+          } else if (roll < 92 || n <= 4) {
+            targetSize = 3;
+          } else {
+            targetSize = 4;
+          }
+
+          while (cells.length < targetSize) {
+            const frontier = [];
+            for (const [cr, cc] of cells) {
+              for (const [nr, nc] of getNeighbors(cr, cc, n)) {
+                if (assigned[nr][nc] === -1) {
+                  frontier.push([nr, nc]);
+                }
+              }
+            }
+            if (frontier.length === 0) break;
+            const [nextR, nextC] = frontier[randomInt(frontier.length)];
+            assigned[nextR][nextC] = cageId;
+            cells.push([nextR, nextC]);
+          }
+
+          if (cells.length === 1) {
+            if (singleCount >= maxSingleCages) {
+              const neighbors = shuffle(getNeighbors(startR, startC, n));
+              let merged = false;
+              for (const [nr, nc] of neighbors) {
+                const nId = assigned[nr][nc];
+                if (nId !== -1 && cages[nId].cells.length < 3) {
+                  assigned[startR][startC] = nId;
+                  cages[nId].cells.push([startR, startC]);
+                  merged = true;
+                  break;
+                }
+              }
+              if (!merged) {
+                singleCount++;
+                cages.push({ id: cageId, cells });
+              }
+            } else {
+              singleCount++;
+              cages.push({ id: cageId, cells });
+            }
+          } else {
+            cages.push({ id: cageId, cells });
+          }
+        }
+
+        const finalCages = [];
+        cages.forEach((cg, idx) => {
+          cg.cells.sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+          cg.id = idx;
+          for (const [r, c] of cg.cells) {
+            assigned[r][c] = idx;
+          }
+          finalCages.push(cg);
+        });
+
+        return { cages: finalCages, cageMap: assigned };
+      }
+
+      function assignClueToCage(cage, solution, opsMode) {
+        // Garante ordem top-to-bottom (célula de cima primeiro, célula de baixo depois)
+        cage.cells.sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+        const vals = cage.cells.map(([r, c]) => solution[r][c]);
+
+        // Regra oficial: gaiola de 1 célula recebe apenas o número sem operador
+        if (vals.length === 1) {
+          cage.op = "";
+          cage.target = vals[0];
+          cage.label = String(vals[0]);
+          return;
+        }
+
+        const possibleOps = [];
+        // Em subtração e divisão de 2 células em linhas diferentes, o maior fica em cima (vals[0] > vals[1])
+        const hasTopGreaterThanBottom = vals.length === 2 && cage.cells[0][0] < cage.cells[1][0] && vals[0] > vals[1];
+
+        const simpleMultiplication =
+          vals.length === 2 &&
+          vals.every(v => v <= 5) &&
+          vals[0] * vals[1] <= 25;
+
+        if (opsMode === "add_only") {
+          possibleOps.push("+");
+        } else if (opsMode === "add_mult") {
+          possibleOps.push("+");
+          if (simpleMultiplication) possibleOps.push("×");
+        } else if (opsMode === "add_sub") {
+          possibleOps.push("+");
+          if (hasTopGreaterThanBottom) possibleOps.push("−");
+        } else if (opsMode === "add_sub_mult") {
+          possibleOps.push("+");
+          if (hasTopGreaterThanBottom) possibleOps.push("−");
+          if (simpleMultiplication) possibleOps.push("×");
+        } else {
+          possibleOps.push("+");
+          if (simpleMultiplication) possibleOps.push("×");
+          if (hasTopGreaterThanBottom) {
+            possibleOps.push("−");
+            if (vals[0] % vals[1] === 0) {
+              possibleOps.push("÷");
+            }
+          }
+        }
+
+        const weighted = [];
+        for (const op of possibleOps) {
+          if (op === "÷" || op === "−") {
+            weighted.push(op, op, op);
+          } else if (op === "×") {
+            weighted.push(op, op);
+          } else {
+            weighted.push(op);
+          }
+        }
+
+        const chosenOp = weighted[randomInt(weighted.length)];
+        cage.op = chosenOp;
+
+        if (chosenOp === "+") {
+          cage.target = vals.reduce((acc, v) => acc + v, 0);
+        } else if (chosenOp === "×") {
+          cage.target = vals.reduce((acc, v) => acc * v, 1);
+        } else if (chosenOp === "−") {
+          cage.target = vals[0] - vals[1];
+        } else if (chosenOp === "÷") {
+          cage.target = vals[0] / vals[1];
+        }
+
+        cage.label = `${cage.target}${cage.op}`;
+      }
+
+      function checkCagePartial(cage, grid) {
+        const vals = [];
+        for (const [r, c] of cage.cells) {
+          const v = grid[r][c];
+          if (v === 0) return true;
+          vals.push(v);
+        }
+
+        if (cage.op === "") return vals[0] === cage.target;
+        if (cage.op === "+") return vals.reduce((a, b) => a + b, 0) === cage.target;
+        if (cage.op === "×") return vals.reduce((a, b) => a * b, 1) === cage.target;
+        if (cage.op === "−") return Math.abs(vals[0] - vals[1]) === cage.target;
+        if (cage.op === "÷") {
+          const big = Math.max(vals[0], vals[1]);
+          const small = Math.min(vals[0], vals[1]);
+          return small !== 0 && big / small === cage.target;
+        }
+        return false;
+      }
+
+      // Coloração de grafo gananciosa: garante que gaiolas vizinhas nunca tenham a mesma cor
+      function assignDistinctCageColors(size, cages, cageMap) {
+        const hues = [0, 25, 45, 65, 95, 140, 170, 195, 215, 245, 275, 315];
+        const lights = [80, 72, 66];
+        const offset = randomInt(360);
+        const palette = [];
+        for (let k = 0; k < Math.max(cages.length, 1); k++) {
+          const hue = (hues[(k * 5) % 12] + offset * (k >= 12 ? 0 : 0)) % 360;
+          const light = lights[Math.floor(k / 12) % 3];
+          const sat = 92 - Math.floor(k / 36) * 10;
+          palette.push(`hsl(${hue} ${sat}% ${light}%)`);
+        }
+        return shuffle(palette);
+      }
+
+      // Solver com ordenação MRV estática por tamanho/grau da gaiola + limite seguro de passos
+      function countSolutionsUpToTwo(n, cages, cageMap) {
+        const grid = Array.from({ length: n }, () => Array(n).fill(0));
+        const rowUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
+        const colUsed = Array.from({ length: n }, () => Array(n + 1).fill(false));
+
+        const order = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cg = cages[cageMap[r][c]];
+            const priority = cg.op === "" ? 0 : cg.op === "÷" ? 1 : cg.op === "−" ? 2 : cg.cells.length + 2;
+            order.push([r, c, priority]);
+          }
+        }
+        order.sort((a, b) => a[2] - b[2]);
+
+        let solutionsFound = 0;
+        let steps = 0;
+        const stepLimit = n >= 7 ? 120000 : n === 6 ? 250000 : Infinity;
+
+        function backtrack(idx) {
+          if (solutionsFound >= 2) return;
+          if (++steps > stepLimit) {
+            solutionsFound = 2;
+            return;
+          }
+          if (idx === order.length) {
+            solutionsFound++;
+            return;
+          }
+
+          const [r, c] = order[idx];
+          const cage = cages[cageMap[r][c]];
+
+          if (cage.op === "") {
+            const val = cage.target;
+            if (!rowUsed[r][val] && !colUsed[c][val]) {
+              grid[r][c] = val;
+              rowUsed[r][val] = true;
+              colUsed[c][val] = true;
+              backtrack(idx + 1);
+              grid[r][c] = 0;
+              rowUsed[r][val] = false;
+              colUsed[c][val] = false;
+            }
+            return;
+          }
+
+          for (let val = 1; val <= n; val++) {
+            if (rowUsed[r][val] || colUsed[c][val]) continue;
+            grid[r][c] = val;
+            if (checkCagePartial(cage, grid)) {
+              rowUsed[r][val] = true;
+              colUsed[c][val] = true;
+              backtrack(idx + 1);
+              rowUsed[r][val] = false;
+              colUsed[c][val] = false;
+              if (solutionsFound >= 2) {
+                grid[r][c] = 0;
+                return;
+              }
+            }
+            grid[r][c] = 0;
+          }
+        }
+
+        backtrack(0);
+        return solutionsFound;
+      }
+
+      function tryCreate(n, opsMode, maxAttempts) {
+        const maxSingleCages = n <= 5 ? 1 : n === 6 ? 2 : 3;
+        let fallbackPuzzle = null;
+
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const solution = generateLatinSquare(n);
+          const { cages, cageMap } = partitionIntoCages(n, maxSingleCages);
+
+          for (const cage of cages) {
+            assignClueToCage(cage, solution, opsMode);
+          }
+
+          const signature = `${n}|${opsMode}|` + cages.map(c => `${c.cells.map(p => p.join(",")).join(";")}:${c.label}`).join("/");
+          if (generatedSignatures.has(signature)) continue;
+
+          const solCount = countSolutionsUpToTwo(n, cages, cageMap);
+          if (solCount === 1) {
+            generatedSignatures.add(signature);
+            return { n, opsMode, solution, cages, cageMap };
+          }
+
+          if (!fallbackPuzzle) {
+            fallbackPuzzle = { n, opsMode, solution, cages, cageMap, signature };
+          }
+        }
+
+        // Desambiguação rápida e controlada se necessário
+        if (fallbackPuzzle) {
+          const { n: fn, opsMode: fOps, solution, cages, cageMap } = fallbackPuzzle;
+          const shuffledCoords = [];
+          for (let r = 0; r < fn; r++) {
+            for (let c = 0; c < fn; c++) {
+              shuffledCoords.push([r, c]);
+            }
+          }
+          for (const [r, c] of shuffle(shuffledCoords)) {
+            const oldCage = cages[cageMap[r][c]];
+            if (oldCage.cells.length > 1) {
+              oldCage.cells = oldCage.cells.filter(([cr, cc]) => !(cr === r && cc === c));
+              assignClueToCage(oldCage, solution, fOps);
+              const newId = cages.length;
+              const singleCage = {
+                id: newId,
+                cells: [[r, c]],
+                op: "",
+                target: solution[r][c],
+                label: String(solution[r][c])
+              };
+              cages.push(singleCage);
+              cageMap[r][c] = newId;
+              if (countSolutionsUpToTwo(fn, cages, cageMap) === 1) {
+                return { n: fn, opsMode: fOps, solution, cages, cageMap };
+              }
+            }
+          }
+        }
+
+        return null;
+      }
+
+      function verifyPuzzle(p) {
+        const { n, solution, cages, cageMap } = p;
+        for (let i = 0; i < n; i++) {
+          const row = new Set(solution[i]);
+          const col = new Set(solution.map((line) => line[i]));
+          if (row.size !== n || col.size !== n) return false;
+        }
+        let covered = 0;
+        for (const cage of cages) {
+          if (!checkCagePartial(cage, solution)) return false;
+          for (const [r, c] of cage.cells) {
+            if (cages[cageMap[r][c]] !== cage) return false;
+            covered++;
+          }
+        }
+        if (covered !== n * n) return false;
+        return countSolutionsUpToTwo(n, cages, cageMap) === 1;
+      }
+
+      function createUniquePuzzle(n, opsMode) {
+        const start = Date.now();
+        while (true) {
+          const p = tryCreate(n, opsMode, n >= 7 ? 20 : n === 6 ? 80 : 350);
+          if (p && verifyPuzzle(p)) return p;
+          if (Date.now() - start > 15000) {
+            // Garantia absoluta de resposta instantânea sem travar o navegador
+            const solution = generateLatinSquare(n);
+            const { cages, cageMap } = partitionIntoCages(n, 3);
+            for (const cage of cages) assignClueToCage(cage, solution, opsMode);
+            for (let r = 0; r < n; r++) {
+              for (let c = 0; c < n; c++) {
+                const oldCage = cages[cageMap[r][c]];
+                if (oldCage.cells.length > 1) {
+                  oldCage.cells = oldCage.cells.filter(([cr, cc]) => !(cr === r && cc === c));
+                  assignClueToCage(oldCage, solution, opsMode);
+                  const newId = cages.length;
+                  cages.push({ id: newId, cells: [[r, c]], op: "", target: solution[r][c], label: String(solution[r][c]) });
+                  cageMap[r][c] = newId;
+                  if (countSolutionsUpToTwo(n, cages, cageMap) === 1) {
+                    return { n, opsMode, solution, cages, cageMap };
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      /* =========================================================
+         3. ESTADO DO JOGO E INTERFACE
+         ========================================================= */
+      const SESSION_NAME_KEY = "kenken_uepb_player_name";
+
+      const CAGE_COLORS = [
+        "#ffd6d6", "#ffe3c2", "#fff1b8", "#e1f5c4", "#c8f0d8", "#bff0ee",
+        "#c7e6ff", "#d3dcff", "#e4d4ff", "#f7d1f0", "#ffc9de", "#ffd9b8",
+        "#f0f0a8", "#b8ecc0", "#a9e6e0", "#b3d9ff", "#c5c9ff", "#dbc7ff",
+        "#f5c2e7", "#ffcdb2", "#d9ead3", "#cdeaf7", "#f9e0a6", "#bfe3d0"
+      ];
+
+      const state = {
+        hintsUsed: 0,
+        maxHints: 1,
+        paused: false,
+        wrongTried: [],
+        cageColors: [],
+        playerName: "",
+        size: 4,
+        opsMode: "add_sub",
+        puzzle: null,
+        userGrid: [],
+        notesGrid: [],
+        errorGrid: [],
+        lockedCorrectGrid: [],
+        recentCorrectCell: null,
+        revealedGrid: [],
+        reviewMode: false,
+        selectedCell: [0, 0],
+        noteMode: false,
+        lives: 3,
+        maxLives: 3,
+        secondsElapsed: 0,
+        timerInterval: null,
+        gameOver: false
+      };
+
+      // Elementos do DOM
+      const setupScreen = document.getElementById("setup-screen");
+      const gameScreen = document.getElementById("game-screen");
+      let chosenSize = 4;
+
+      const rulesBtn = document.getElementById("rules-btn");
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCloseBtn = document.getElementById("rules-close-btn");
+      const hintBtn = document.getElementById("hint-btn");
+      const hintCount = document.getElementById("hint-count");
+      const hintModal = document.getElementById("hint-modal");
+      const hintDesc = document.getElementById("hint-desc");
+      const hintYesBtn = document.getElementById("hint-yes-btn");
+      const hintNoBtn = document.getElementById("hint-no-btn");
+      const rulesGameBtn = document.getElementById("rules-game-btn");
+      const HEART_SVG = '<svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+      const pauseBtn = document.getElementById("pause-btn");
+      const pauseModal = document.getElementById("pause-modal");
+      const pauseTime = document.getElementById("pause-time");
+      const pauseHearts = document.getElementById("pause-hearts");
+      const resumeBtn = document.getElementById("resume-btn");
+      const startGameBtn = document.getElementById("start-game-btn");
+
+      const topbarHeaderRow = document.getElementById("topbar-header-row");
+      const statusCluster = document.getElementById("status-cluster");
+      const displayGameMeta = document.getElementById("display-game-meta");
+      const livesContainer = document.getElementById("lives-container");
+      const timerDisplay = document.getElementById("timer-display");
+      const boardEl = document.getElementById("kenken-board");
+      const feedbackBar = document.getElementById("feedback-bar");
+      const modeAnswerBtn = document.getElementById("mode-answer-btn");
+      const modeNotesBtn = document.getElementById("mode-notes-btn");
+      const numpadEl = document.getElementById("numpad");
+      const bottomNewGameBtn = document.getElementById("bottom-new-game-btn");
+      const newGameModal = document.getElementById("new-game-modal");
+      const newGameYesBtn = document.getElementById("new-game-yes-btn");
+      const newGameNoBtn = document.getElementById("new-game-no-btn");
+
+      const endgameModal = document.getElementById("endgame-modal");
+      const modalBadge = document.getElementById("modal-badge");
+      const modalTitle = document.getElementById("modal-title");
+      const modalDesc = document.getElementById("modal-desc");
+      const modalTime = document.getElementById("modal-time");
+      const modalHearts = document.getElementById("modal-hearts");
+      const modalShowAnswerBtn = document.getElementById("modal-show-answer-btn");
+      const modalNewGameBtn = document.getElementById("modal-new-game-btn");
+
+      function formatTime(totalSeconds) {
+        const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+        const secs = String(totalSeconds % 60).padStart(2, "0");
+        return `${mins}:${secs}`;
+      }
+
+      function syncPlayerSessionUI() {}
+
+      // Posiciona o cronômetro no canto superior direito ao lado do nome em TODOS os tabuleiros no celular
+      function syncTopbarLayoutForSize(size) {
+        const isFiveLives = size >= 6;
+        const isDesktop = window.matchMedia && window.matchMedia("(min-width: 860px)").matches;
+        document.body.classList.toggle("five-lives", isFiveLives);
+        if (!isDesktop) {
+          topbarHeaderRow.appendChild(timerDisplay);
+        } else {
+          livesContainer.insertAdjacentElement("afterend", timerDisplay);
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        if (!gameScreen.classList.contains("hidden") && state.puzzle) {
+          syncTopbarLayoutForSize(state.size);
+        }
+      });
+
+      function setFeedback(message, type = "neutral") {
+        feedbackBar.textContent = message;
+        feedbackBar.className = `feedback-bar feedback-${type}`;
+      }
+
+      function updateLivesUI(animateLoss = false) {
+        const hearts = livesContainer.querySelectorAll(".heart-icon");
+        hearts.forEach((svg, index) => {
+          if (index >= state.maxLives - state.lives) {
+            svg.classList.remove("lost", "heart-shake");
+          } else {
+            const wasActive = !svg.classList.contains("lost");
+            svg.classList.add("lost");
+            if (animateLoss && wasActive) {
+              svg.classList.remove("heart-shake");
+              void svg.offsetWidth;
+              svg.classList.add("heart-shake");
+            }
+          }
+        });
+        updateHintUI();
+      }
+
+      function updateHintUI() {
+        const left = state.maxHints - state.hintsUsed;
+        const none = left <= 0;
+        const blocked = !none && state.lives <= 1;
+        hintBtn.classList.toggle("lit", !none && !blocked);
+        hintBtn.classList.toggle("off", none || blocked);
+        hintBtn.disabled = state.gameOver;
+        hintBtn.setAttribute("aria-disabled", String(none || blocked || state.gameOver));
+        hintCount.textContent = state.maxHints > 1 ? String(Math.max(0, left)) : "";
+      }
+
+      function findHintCell() {
+        const n = state.size;
+        let best = -1;
+        let cands = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (state.userGrid[r][c] !== 0) continue;
+            const used = new Set();
+            for (let k = 0; k < n; k++) {
+              if (state.lockedCorrectGrid[r][k]) used.add(state.userGrid[r][k]);
+              if (state.lockedCorrectGrid[k][c]) used.add(state.userGrid[k][c]);
+            }
+            const free = n - used.size;
+            if (free > best) {
+              best = free;
+              cands = [];
+            }
+            if (free === best) cands.push([r, c]);
+          }
+        }
+        return cands.length ? cands[randomInt(cands.length)] : null;
+      }
+
+      function useHint() {
+        if (state.gameOver || state.paused) return;
+        if (state.hintsUsed >= state.maxHints) {
+          setFeedback("Você já usou todas as suas dicas. Suas dicas acabaram.", "error");
+          return;
+        }
+        if (state.lives <= 1) {
+          setFeedback("Você só tem uma vida restante. Por isso, não pode usar a dica.", "error");
+          return;
+        }
+        if (!findHintCell()) {
+          setFeedback("Não há células vazias para a dica.", "neutral");
+          return;
+        }
+        hintDesc.textContent = "Ela vai custar 1 vida.";
+        freezeTimer();
+        hintModal.classList.remove("hidden");
+        hintNoBtn.focus();
+      }
+
+      function closeHintConfirm() {
+        hintModal.classList.add("hidden");
+        unfreezeTimer();
+      }
+
+      function applyHint() {
+        const cell = findHintCell();
+        if (!cell) return;
+        const [r, c] = cell;
+        const val = state.puzzle.solution[r][c];
+        state.userGrid[r][c] = val;
+        state.notesGrid[r][c].clear();
+        state.errorGrid[r][c] = false;
+        state.lockedCorrectGrid[r][c] = true;
+        state.recentCorrectCell = [r, c];
+        state.selectedCell = [r, c];
+        state.hintsUsed += 1;
+        state.lives -= 1;
+        updateLivesUI(true);
+        hintBtn.classList.add("flash");
+        setTimeout(() => hintBtn.classList.remove("flash"), 900);
+        setFeedback(`Dica: o número ${val} foi colocado na linha ${r + 1}, coluna ${c + 1}. Você perdeu 1 vida.`, "success");
+        renderBoard();
+        checkWinCondition();
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.secondsElapsed = 0;
+        timerDisplay.textContent = "00:00";
+        state.timerInterval = setInterval(() => {
+          state.secondsElapsed++;
+          timerDisplay.textContent = formatTime(state.secondsElapsed);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function renderNumpad() {
+        const n = state.size;
+        numpadEl.innerHTML = "";
+        numpadEl.style.gridTemplateColumns = `repeat(${n > 5 ? Math.ceil(n / 2) : n + 1}, 1fr)`;
+
+        for (let num = 1; num <= n; num++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "num-btn";
+          btn.textContent = String(num);
+          btn.addEventListener("click", () => handleNumberInput(num));
+          numpadEl.appendChild(btn);
+        }
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "num-btn erase-btn";
+        clearBtn.textContent = "Limpar";
+        clearBtn.title = "Apagar célula selecionada";
+        if (n > 4) clearBtn.style.gridColumn = "1 / -1";
+        clearBtn.addEventListener("click", () => handleClearCell());
+        numpadEl.appendChild(clearBtn);
+      }
+
+      function renderBoard() {
+        const { n, cages, cageMap } = state.puzzle;
+        const [selR, selC] = state.selectedCell;
+        const selVal = !state.reviewMode && state.lockedCorrectGrid[selR][selC] ? state.userGrid[selR][selC] : 0;
+
+        boardEl.innerHTML = "";
+        boardEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        boardEl.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+
+        const firstCellOfCage = new Map();
+        for (const cage of cages) {
+          const [fr, fc] = cage.cells[0];
+          firstCellOfCage.set(`${fr},${fc}`, cage.label);
+        }
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement("div");
+            cell.className = "kk-cell";
+            cell.setAttribute("role", "gridcell");
+            cell.style.setProperty("--cage-color", state.cageColors[cageMap[r][c]]);
+
+            const myCageId = cageMap[r][c];
+            if (r === 0 || cageMap[r - 1][c] !== myCageId) cell.classList.add("cage-top");
+            if (r === n - 1 || cageMap[r + 1][c] !== myCageId) cell.classList.add("cage-bottom");
+            if (c === 0 || cageMap[r][c - 1] !== myCageId) cell.classList.add("cage-left");
+            if (c === n - 1 || cageMap[r][c + 1] !== myCageId) cell.classList.add("cage-right");
+
+            if (!state.reviewMode) {
+              if (r === selR && c === selC) {
+                cell.classList.add("selected");
+              } else if (r === selR || c === selC) {
+                cell.classList.add("peer");
+              }
+              if (selVal && !(r === selR && c === selC) && state.lockedCorrectGrid[r][c] && state.userGrid[r][c] === selVal) {
+                cell.classList.add("match-frame");
+              }
+            }
+
+            if (state.errorGrid[r][c]) {
+              cell.classList.add("error-cell");
+            } else if (state.revealedGrid[r] && state.revealedGrid[r][c]) {
+              cell.classList.add("revealed-cell");
+            } else if (state.lockedCorrectGrid[r][c]) {
+              cell.classList.add("locked-correct");
+              if (state.recentCorrectCell && state.recentCorrectCell[0] === r && state.recentCorrectCell[1] === c) {
+                cell.classList.add("recent-correct");
+              }
+            }
+
+            const clueText = firstCellOfCage.get(`${r},${c}`);
+            if (clueText) {
+              const clueSpan = document.createElement("span");
+              clueSpan.className = "cage-clue";
+              clueSpan.textContent = clueText;
+              cell.appendChild(clueSpan);
+            }
+
+            const val = state.userGrid[r][c];
+            if (val !== 0) {
+              const valSpan = document.createElement("span");
+              valSpan.className = "cell-value";
+              valSpan.textContent = String(val);
+              cell.appendChild(valSpan);
+            } else if (state.notesGrid[r][c].size > 0) {
+              const notesDiv = document.createElement("div");
+              notesDiv.className = "notes-grid";
+              for (let d = 1; d <= n; d++) {
+                const digitSpan = document.createElement("span");
+                digitSpan.className = "note-digit";
+                digitSpan.textContent = state.notesGrid[r][c].has(d) ? String(d) : "";
+                notesDiv.appendChild(digitSpan);
+              }
+              cell.appendChild(notesDiv);
+            }
+
+            cell.addEventListener("click", () => {
+              if (state.reviewMode) return;
+              state.selectedCell = [r, c];
+              renderBoard();
+            });
+
+            boardEl.appendChild(cell);
+          }
+        }
+      }
+
+      function handleNumberInput(num) {
+        if (state.gameOver || state.paused) return;
+        const [r, c] = state.selectedCell;
+
+        if (state.lockedCorrectGrid[r][c]) {
+          setFeedback("Essa célula já está certa!", "success");
+          return;
+        }
+
+        if (state.noteMode) {
+          state.recentCorrectCell = null;
+          state.userGrid[r][c] = 0;
+          state.errorGrid[r][c] = false;
+          if (state.notesGrid[r][c].has(num)) {
+            state.notesGrid[r][c].delete(num);
+          } else {
+            state.notesGrid[r][c].add(num);
+          }
+          setFeedback("Rascunho atualizado.", "neutral");
+          renderBoard();
+          return;
+        }
+
+        state.recentCorrectCell = null;
+        state.notesGrid[r][c].clear();
+        state.userGrid[r][c] = num;
+
+        const expected = state.puzzle.solution[r][c];
+        if (num === expected) {
+          state.errorGrid[r][c] = false;
+          state.lockedCorrectGrid[r][c] = true;
+          state.recentCorrectCell = [r, c];
+          setFeedback("Número correto!", "success");
+          renderBoard();
+          checkWinCondition();
+        } else {
+          state.errorGrid[r][c] = true;
+          if (state.wrongTried[r][c].has(num)) {
+            setFeedback("Esse número já foi tentado nessa célula e está errado. Você não perde vida.", "error");
+            renderBoard();
+            return;
+          }
+          state.wrongTried[r][c].add(num);
+          state.lives = Math.max(0, state.lives - 1);
+          updateLivesUI(true);
+          renderBoard();
+
+          if (state.lives === 0) {
+            setFeedback("Número errado! Suas vidas acabaram.", "error");
+            triggerGameOver(false);
+          } else {
+            const restanteTexto = state.lives === 1 ? "Resta 1 vida." : `Restam ${state.lives} vidas.`;
+            setFeedback(`Número errado! Você perdeu 1 vida. ${restanteTexto}`, "error");
+          }
+        }
+      }
+
+      function handleClearCell() {
+        if (state.gameOver || state.paused) return;
+        const [r, c] = state.selectedCell;
+
+        if (state.lockedCorrectGrid[r][c]) {
+          setFeedback("Células certas não precisam ser apagadas.", "neutral");
+          return;
+        }
+
+        state.recentCorrectCell = null;
+        state.userGrid[r][c] = 0;
+        state.errorGrid[r][c] = false;
+        state.notesGrid[r][c].clear();
+        setFeedback("Célula limpa.", "neutral");
+        renderBoard();
+      }
+
+      function checkWinCondition() {
+        const n = state.size;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (state.userGrid[r][c] !== state.puzzle.solution[r][c]) {
+              return;
+            }
+          }
+        }
+        triggerGameOver(true);
+      }
+
+      function triggerGameOver(won) {
+        state.gameOver = true;
+        updateHintUI();
+        stopTimer();
+
+        modalTime.textContent = formatTime(state.secondsElapsed);
+        modalHearts.innerHTML = livesContainer.innerHTML;
+
+        if (won) {
+          modalShowAnswerBtn.classList.add("hidden");
+          modalBadge.textContent = "Desafio Concluído";
+          modalBadge.className = "modal-badge win";
+          modalTitle.textContent = "Parabéns! Você conseguiu!";
+          modalDesc.textContent = `Você completou o tabuleiro ${state.size}×${state.size} com sucesso!`;
+        } else {
+          modalShowAnswerBtn.classList.remove("hidden");
+          modalBadge.textContent = "Fim de Jogo";
+          modalBadge.className = "modal-badge lose";
+          modalTitle.textContent = "Que pena! Suas vidas acabaram!";
+          modalDesc.textContent = "Tente um novo jogo.";
+        }
+
+        endgameModal.classList.remove("hidden");
+      }
+
+      function enterAnswerReviewMode() {
+        const n = state.size;
+        state.reviewMode = true;
+        state.recentCorrectCell = null;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            state.notesGrid[r][c].clear();
+            state.errorGrid[r][c] = false;
+            if (!state.lockedCorrectGrid[r][c]) {
+              state.userGrid[r][c] = state.puzzle.solution[r][c];
+              state.revealedGrid[r][c] = true;
+            }
+          }
+        }
+
+        timerDisplay.disabled = true;
+        hintBtn.disabled = true;
+        pauseBtn.disabled = true;
+
+        gameScreen.classList.add("review-mode");
+        displayGameMeta.textContent = "Resposta completa";
+        bottomNewGameBtn.textContent = "Iniciar novo jogo";
+        setFeedback("Resposta completa: os números em branco mostram o que faltava completar.", "neutral");
+        endgameModal.classList.add("hidden");
+        renderBoard();
+      }
+
+      function startNewMatch() {
+        
+        const size = chosenSize;
+        const opsMode = size === 3 ? "add_mult" : size === 4 ? "add_sub_mult" : "all";
+
+        state.size = size;
+        state.opsMode = opsMode;
+        state.puzzle = createUniquePuzzle(size, opsMode);
+        state.cageColors = assignDistinctCageColors(size, state.puzzle.cages, state.puzzle.cageMap);
+        document.body.dataset.n = size;
+        state.wrongTried = Array.from({ length: size }, () => Array.from({ length: size }, () => new Set()));
+        state.userGrid = Array.from({ length: size }, () => Array(size).fill(0));
+        state.notesGrid = Array.from({ length: size }, () =>
+          Array.from({ length: size }, () => new Set())
+        );
+        state.errorGrid = Array.from({ length: size }, () => Array(size).fill(false));
+        state.lockedCorrectGrid = Array.from({ length: size }, () => Array(size).fill(false));
+        state.recentCorrectCell = null;
+        state.revealedGrid = Array.from({ length: size }, () => Array(size).fill(false));
+        state.reviewMode = false;
+        gameScreen.classList.remove("review-mode");
+        bottomNewGameBtn.textContent = "Novo jogo";
+        timerDisplay.disabled = false;
+        pauseBtn.disabled = false;
+        state.selectedCell = [0, 0];
+        state.noteMode = false;
+        state.maxLives = size >= 6 ? 5 : 3;
+        state.maxHints = size >= 6 ? 2 : 1;
+        state.hintsUsed = 0;
+        livesContainer.innerHTML = HEART_SVG.repeat(state.maxLives);
+        state.lives = state.maxLives;
+        state.gameOver = false;
+        state.paused = false;
+        pauseModal.classList.add("hidden");
+        newGameModal.classList.add("hidden");
+
+        syncTopbarLayoutForSize(size);
+
+        const diffLabel = { 3: "Fácil", 4: "Médio", 5: "Difícil", 6: "Muito difícil", 7: "Desafio", 8: "Mestre" }[size];
+        const opsLabel =
+          opsMode === "all"
+            ? "+ − × ÷"
+            : opsMode === "add_sub"
+            ? "+ −"
+            : "Apenas +";
+        displayGameMeta.textContent = diffLabel;
+
+        modeAnswerBtn.classList.add("active");
+        modeNotesBtn.classList.remove("active");
+        updateLivesUI(false);
+        setFeedback("Selecione uma célula e escolha um número.", "neutral");
+
+        endgameModal.classList.add("hidden");
+        setupScreen.classList.add("hidden");
+        gameScreen.classList.remove("hidden");
+
+        renderNumpad();
+        renderBoard();
+        startTimer();
+      }
+
+      function returnToHomeScreen() {
+        stopTimer();
+        state.gameOver = true;
+        state.reviewMode = false;
+        gameScreen.classList.remove("review-mode");
+        bottomNewGameBtn.textContent = "Novo jogo";
+        timerDisplay.disabled = false;
+        pauseBtn.disabled = false;
+        updateHintUI();
+        state.paused = false;
+        pauseModal.classList.add("hidden");
+        newGameModal.classList.add("hidden");
+        endgameModal.classList.add("hidden");
+        gameScreen.classList.add("hidden");
+        syncPlayerSessionUI();
+        setupScreen.classList.remove("hidden");
+      }
+
+      /* =========================================================
+         4. EVENTOS DE INTERAÇÃO E TECLADO FÍSICO
+         ========================================================= */
+      const SIZE_LAYOUTS = {
+        3: ["AAB", "CDB", "CEE"],
+        4: ["AABC", "DEBC", "DEFF", "GGHH"],
+        5: ["AABBC", "DEEFC", "DGHFI", "JGHKI", "JLLKK"]
+      };
+
+      function autoLayout(n) {
+        const L = [];
+        let id = 0;
+        for (let r = 0; r < n; r++) {
+          const row = [];
+          let c = 0;
+          if (r % 2) {
+            row.push(id++);
+            c = 1;
+          }
+          while (c < n) {
+            const v = id++;
+            row.push(v);
+            c++;
+            if (c < n) {
+              row.push(v);
+              c++;
+            }
+          }
+          L.push(row);
+        }
+        return L;
+      }
+
+      function buildSizeIcon(n) {
+        const L = SIZE_LAYOUTS[n] || autoLayout(n);
+        const s = 52;
+        const o = 4;
+        const k = s / n;
+        let thin = "";
+        let thick = "";
+        for (let i = 1; i < n; i++) {
+          const p = o + i * k;
+          thin += `M${p} ${o}V${o + s}M${o} ${p}H${o + s}`;
+        }
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const x = o + c * k;
+            const y = o + r * k;
+            if (c < n - 1 && L[r][c] !== L[r][c + 1]) thick += `M${x + k} ${y}V${y + k}`;
+            if (r < n - 1 && L[r][c] !== L[r + 1][c]) thick += `M${x} ${y + k}H${x + k}`;
+          }
+        }
+        return `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="${o}" y="${o}" width="${s}" height="${s}" rx="4" fill="#fff"/><path d="${thin}" stroke="currentColor" stroke-opacity=".25" stroke-width="1" fill="none"/><path d="${thick}" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="${o}" y="${o}" width="${s}" height="${s}" rx="4" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>`;
+      }
+
+      const sizeCards = document.querySelectorAll(".size-card");
+      function selectSizeCard(sizeValue) {
+        chosenSize = sizeValue;
+        sizeCards.forEach((card) => {
+          const on = Number(card.dataset.size) === sizeValue;
+          card.classList.toggle("selected", on);
+          card.setAttribute("aria-checked", String(on));
+        });
+      }
+
+      sizeCards.forEach((card) => {
+        card.querySelector(".size-icon").innerHTML = buildSizeIcon(Number(card.dataset.size));
+        card.addEventListener("click", () => {
+          selectSizeCard(Number(card.dataset.size));
+        });
+      });
+
+      const sizeMore = document.getElementById("size-more");
+      const moreSizesBtn = document.getElementById("more-sizes-btn");
+      moreSizesBtn.addEventListener("click", () => {
+        const open = sizeMore.hidden;
+        sizeMore.hidden = !open;
+        moreSizesBtn.setAttribute("aria-expanded", String(open));
+        moreSizesBtn.textContent = open ? "Ver menos tamanhos ▴" : "Ver mais tamanhos ▾";
+        if (!open && chosenSize > 5) {
+          selectSizeCard(5);
+        }
+      });
+
+      let rulesTrigger = rulesBtn;
+      let rulesFroze = false;
+      function openRules(trigger) {
+        rulesTrigger = trigger || rulesBtn;
+        if (!gameScreen.classList.contains("hidden") && !state.gameOver && !state.paused) {
+          freezeTimer();
+          rulesFroze = true;
+          rulesModal.classList.add("pause-backdrop");
+        }
+        rulesModal.classList.remove("hidden");
+        rulesCloseBtn.focus();
+      }
+      function closeRules() {
+        rulesModal.classList.add("hidden");
+        rulesModal.classList.remove("pause-backdrop");
+        if (rulesFroze) {
+          rulesFroze = false;
+          unfreezeTimer();
+        }
+        rulesTrigger.focus();
+      }
+      [rulesBtn, rulesGameBtn].forEach((b) => b.addEventListener("click", () => openRules(b)));
+      rulesCloseBtn.addEventListener("click", closeRules);
+      rulesModal.addEventListener("click", (e) => {
+        if (e.target === rulesModal) closeRules();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !rulesModal.classList.contains("hidden")) closeRules();
+      });
+      hintBtn.addEventListener("click", useHint);
+
+      function freezeTimer() {
+        state.paused = true;
+        stopTimer();
+        document.querySelector(".app-shell").inert = true;
+      }
+
+      function unfreezeTimer() {
+        state.paused = false;
+        document.querySelector(".app-shell").inert = false;
+        state.timerInterval = setInterval(() => {
+          state.secondsElapsed++;
+          timerDisplay.textContent = formatTime(state.secondsElapsed);
+        }, 1000);
+      }
+
+      hintYesBtn.addEventListener("click", () => {
+        closeHintConfirm();
+        applyHint();
+      });
+      hintNoBtn.addEventListener("click", closeHintConfirm);
+
+      function pauseGame() {
+        if (state.gameOver || state.paused) return;
+        state.paused = true;
+        stopTimer();
+        pauseTime.textContent = formatTime(state.secondsElapsed);
+        pauseHearts.innerHTML = livesContainer.innerHTML;
+        document.querySelector(".app-shell").inert = true;
+        pauseModal.classList.remove("hidden");
+        resumeBtn.focus();
+      }
+
+      function resumeGame() {
+        if (!state.paused) return;
+        state.paused = false;
+        pauseModal.classList.add("hidden");
+        document.querySelector(".app-shell").inert = false;
+        state.timerInterval = setInterval(() => {
+          state.secondsElapsed++;
+          timerDisplay.textContent = formatTime(state.secondsElapsed);
+        }, 1000);
+      }
+
+      pauseBtn.addEventListener("click", pauseGame);
+      resumeBtn.addEventListener("click", resumeGame);
+
+      function openNewGameConfirm() {
+        if (gameScreen.classList.contains("hidden") || state.paused) return;
+        if (state.reviewMode || state.gameOver) {
+          returnToHomeScreen();
+          return;
+        }
+        freezeTimer();
+        newGameModal.classList.remove("hidden");
+        newGameNoBtn.focus();
+      }
+
+      function closeNewGameConfirm() {
+        newGameModal.classList.add("hidden");
+        unfreezeTimer();
+      }
+
+      startGameBtn.addEventListener("click", startNewMatch);
+      bottomNewGameBtn.addEventListener("click", openNewGameConfirm);
+      newGameNoBtn.addEventListener("click", closeNewGameConfirm);
+      newGameYesBtn.addEventListener("click", () => {
+        newGameModal.classList.add("hidden");
+        document.querySelector(".app-shell").inert = false;
+        returnToHomeScreen();
+      });
+      modalShowAnswerBtn.addEventListener("click", enterAnswerReviewMode);
+      modalNewGameBtn.addEventListener("click", returnToHomeScreen);
+
+      modeAnswerBtn.addEventListener("click", () => {
+        state.noteMode = false;
+        modeAnswerBtn.classList.add("active");
+        modeNotesBtn.classList.remove("active");
+        setFeedback("Modo Resposta ativado.", "neutral");
+      });
+
+      modeNotesBtn.addEventListener("click", () => {
+        state.noteMode = true;
+        modeNotesBtn.classList.add("active");
+        modeAnswerBtn.classList.remove("active");
+        setFeedback("Modo Rascunho ativado (sem perder vidas).", "neutral");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (gameScreen.classList.contains("hidden") || state.gameOver || state.paused) return;
+
+        const n = state.size;
+        const [r, c] = state.selectedCell;
+
+        if (e.key >= "1" && e.key <= String(n)) {
+          e.preventDefault();
+          handleNumberInput(Number(e.key));
+        } else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
+          e.preventDefault();
+          handleClearCell();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          state.selectedCell = [(r - 1 + n) % n, c];
+          renderBoard();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          state.selectedCell = [(r + 1) % n, c];
+          renderBoard();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          state.selectedCell = [r, (c - 1 + n) % n];
+          renderBoard();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          state.selectedCell = [r, (c + 1) % n];
+          renderBoard();
+        } else if (e.key.toLowerCase() === "r") {
+          state.noteMode = !state.noteMode;
+          modeAnswerBtn.classList.toggle("active", !state.noteMode);
+          modeNotesBtn.classList.toggle("active", state.noteMode);
+        }
+      });
+
+      // Inicialização
+      syncPlayerSessionUI();
+    })();
+  </script>
+</body>
+</html>
